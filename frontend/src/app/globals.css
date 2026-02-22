@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Dark Discord-like theme */
+    --background: 225 21% 7%;
+    --foreground: 210 31% 93%;
+
+    --card: 215 21% 11%;
+    --card-foreground: 210 31% 93%;
+
+    --popover: 215 21% 11%;
+    --popover-foreground: 210 31% 93%;
+
+    --primary: 263 83% 58%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 215 18% 13%;
+    --secondary-foreground: 210 9% 58%;
+
+    --muted: 215 15% 15%;
+    --muted-foreground: 213 8% 47%;
+
+    --accent: 215 15% 15%;
+    --accent-foreground: 210 31% 93%;
+
+    --destructive: 3 93% 63%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 12% 21%;
+    --input: 210 12% 21%;
+    --ring: 263 83% 58%;
+
+    --radius: 0.5rem;
+
+    --success: 128 51% 49%;
+    --warning: 41 72% 48%;
+  }
+
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground));
+  }
+}

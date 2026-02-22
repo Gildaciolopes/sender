@@ -1,0 +1,87 @@
+version: "3.9"
+
+services:
+  # ─── PostgreSQL ───────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: sender_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: sender
+      POSTGRES_PASSWORD: sender_secret
+      POSTGRES_DB: sender_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - sender_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sender -d sender_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── LiveKit SFU ──────────────────────────────────────────
+  livekit:
+    image: livekit/livekit-server:v1.8.2
+    container_name: sender_livekit
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml --dev
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50100-50200:50100-50200/udp"
+    volumes:
+      - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
+    networks:
+      - sender_net
+
+  # ─── Backend NestJS ───────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: sender_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      livekit:
+        condition: service_started
+    env_file:
+      - ./backend/.env
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    networks:
+      - sender_net
+
+  # ─── Frontend Next.js ─────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: sender_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    env_file:
+      - ./frontend/.env
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - sender_net
+
+volumes:
+  postgres_data:
+
+networks:
+  sender_net:
+    driver: bridge
